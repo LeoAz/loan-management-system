@@ -1,0 +1,52 @@
+<style>
+  .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; background: #ffeef0; color: #cb2431; margin-bottom: 20px; }
+  .email-title { font-size: 24px; font-weight: 600; color: #24292e; margin-bottom: 16px; line-height: 1.3; }
+  .email-text { font-size: 15px; color: #586069; margin-bottom: 32px; }
+  .info-section { background: #f6f8fa; border-radius: 6px; padding: 24px; margin: 24px 0; }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eaecef; }
+  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .info-row:first-child { padding-top: 0; }
+  .info-label { font-size: 13px; color: #586069; font-weight: 500; }
+  .info-value { font-size: 14px; color: #24292e; font-weight: 600; text-align: right; }
+  .comment-box { background: #fff8e6; border-left: 3px solid #f9a825; padding: 20px; margin: 24px 0; border-radius: 4px; }
+  .comment-title { font-size: 12px; font-weight: 600; color: #b45309; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .comment-text { font-size: 14px; color: #92400e; margin: 0; }
+  .divider { width: 32px; height: 2px; background: #cb2431; margin: 24px auto; border-radius: 1px; }
+</style>
+
+<div style="text-align: center;">
+  <span class="status-badge">✗ Rejeté</span>
+  <h1 class="email-title">Demande de Prêt</h1>
+  <div class="divider"></div>
+</div>
+
+<p class="email-text">
+  Bonjour,<br/><br/>
+  Après examen de votre dossier, nous regrettons de vous informer que votre demande de prêt a été <strong style="color: #cb2431;">rejetée</strong>.
+</p>
+
+<div class="info-section">
+  <div class="info-row">
+    <span class="info-label">Référence dossier</span>
+    <span class="info-value"><%= @payload[:variables][:folder_number] || @payload[:variables][:id] %></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Demandeur</span>
+    <span class="info-value"><%= @payload[:variables][:applicant_name] %></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Montant demandé</span>
+    <span class="info-value"><%= @payload[:variables][:amount_requested] %> <%= @payload[:variables][:currency] || 'XOF' %></span>
+  </div>
+</div>
+
+<% if @payload[:variables][:rejection_comment].present? %>
+  <div class="comment-box">
+    <p class="comment-title">💬 Motif du rejet</p>
+    <p class="comment-text"><%= @payload[:variables][:rejection_comment] %></p>
+  </div>
+<% end %>
+
+<p style="font-size: 13px; color: #959da5; text-align: center; margin-top: 32px;">
+  Pour plus d'informations, veuillez contacter notre service client.
+</p>

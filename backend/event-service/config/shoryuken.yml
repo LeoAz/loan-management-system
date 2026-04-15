@@ -1,0 +1,9 @@
+concurrency: 5
+delay: 25
+aws:
+  access_key_id: test
+  secret_access_key: test
+  region: us-east-1
+  endpoint: http://localstack:4566
+queues:
+  - ["scolaris-events-queue", 1]

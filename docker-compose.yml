@@ -1,0 +1,312 @@
+x-rails-env: &rails_env
+  RAILS_ENV: ${RAILS_ENV:-development}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  DB_HOST: ${DB_HOST:-db}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_USER: ${DB_USER:-postgres}
+  DEVISE_JWT_SECRET_KEY: ${DEVISE_JWT_SECRET_KEY}
+  RAILS_LOG_TO_STDOUT: "true"
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+  AWS_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  AWS_SQS_ENDPOINT: ${AWS_SQS_ENDPOINT:-http://localstack:4566}
+  AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-http://localstack:4566}
+  AWS_BUCKET_NAME: ${AWS_BUCKET_NAME:-scolaris-loan-documents}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+  PUBLIC_S3_HOST: ${PUBLIC_S3_HOST:-localstack}
+  PUBLIC_S3_PORT: ${PUBLIC_S3_PORT:-4566}
+  PUBLIC_S3_SCHEME: ${PUBLIC_S3_SCHEME:-http}
+  FILE_SERVICE_BASE_URL: ${FILE_SERVICE_BASE_URL:-http://file-service:3002}
+
+x-service-defaults: &service_defaults
+  environment: *rails_env
+  extra_hosts:
+    - "localstack:host-gateway"
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    localstack: { condition: service_healthy }
+  networks:
+    - default
+
+x-healthcheck-rails: &healthcheck_rails
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: scolaris-db
+    ports: ["${POSTGRES_DB_PORT:-5433}:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: scolaris-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+    volumes:
+      - redis_data:/data
+
+  localstack:
+    image: localstack/localstack:latest
+    container_name: scolaris-localstack
+    ports: ["4566:4566"]
+    environment:
+      SERVICES: s3,sqs,sns,ses
+      SQS_ENDPOINT_STRATEGY: path
+      LOCALSTACK_HOST: localstack
+      HOSTNAME_EXTERNAL: localstack
+      DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    volumes:
+      - "./localstack:/etc/localstack/init/ready.d"
+      - "./localstack_data:/var/lib/localstack"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      start_period: 30s
+
+  # --- SERVICES API ---
+
+  auth-service:
+    <<: *service_defaults
+    build: { context: ./backend/auth-service, dockerfile: Dockerfile.dev }
+    image: scolaris-auth-service:dev
+    container_name: scolaris-auth-service
+    command: sh -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -b '0.0.0.0'"
+    healthcheck:
+      <<: *healthcheck_rails
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/auth/health"]
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/auth_db
+    volumes:
+      - ./backend/auth-service:/app
+
+  core-service:
+    <<: *service_defaults
+    build: { context: ./backend/core-service, dockerfile: Dockerfile.dev }
+    image: scolaris-core-service:dev
+    container_name: scolaris-core-service
+    command: sh -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -p 3001 -b '0.0.0.0'"
+    healthcheck:
+      <<: *healthcheck_rails
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/loans/health"]
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/core_db
+    volumes:
+      - ./backend/core-service:/app
+      - uploads_data:/app/tmp/uploads
+
+  file-service:
+    <<: *service_defaults
+    build: { context: ./backend/file-service, dockerfile: Dockerfile.dev }
+    image: scolaris-file-service:dev
+    container_name: scolaris-file-service
+    command: sh -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -p 3002 -b '0.0.0.0'"
+    healthcheck:
+      <<: *healthcheck_rails
+      test: ["CMD", "curl", "-f", "http://localhost:3002/api/files/health"]
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/file_db
+    volumes:
+      - ./backend/file-service:/app
+      - uploads_data:/app/tmp/uploads
+
+  event-service:
+    <<: *service_defaults
+    build: { context: ./backend/event-service, dockerfile: Dockerfile.dev }
+    image: scolaris-event-service:dev
+    container_name: scolaris-event-service
+    command: sh -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -p 3003 -b '0.0.0.0'"
+    healthcheck:
+      <<: *healthcheck_rails
+      test: ["CMD", "curl", "-f", "http://localhost:3003/api/events/health"]
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/event_db
+
+  mailer-service:
+    <<: *service_defaults
+    build: { context: ./backend/mailer-service, dockerfile: Dockerfile.dev }
+    image: scolaris-mailer-service:dev
+    container_name: scolaris-mailer-service
+    command: sh -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -p 3004 -b '0.0.0.0'"
+    healthcheck:
+      <<: *healthcheck_rails
+      test: ["CMD", "curl", "-f", "http://localhost:3004/api/mailer/health"]
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/mailer_db
+
+  notification-service:
+    <<: *service_defaults
+    build: { context: ./backend/notification-service, dockerfile: Dockerfile.dev }
+    image: scolaris-notification-service:dev
+    container_name: scolaris-notification-service
+    command: sh -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -p 3005 -b '0.0.0.0'"
+    healthcheck:
+      <<: *healthcheck_rails
+      test: ["CMD", "curl", "-f", "http://localhost:3005/api/notifications/health"]
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/notification_db
+
+
+  # --- WORKERS ---
+
+  mailer-worker:
+    <<: *service_defaults
+    image: scolaris-mailer-service:dev
+    container_name: scolaris-mailer-worker
+    command: >
+      sh -c "
+        echo '⏳ Attente de LocalStack...'
+        sleep 5
+        echo '🚀 Lancement de Shoryuken (Mailer)...'
+        bundle exec shoryuken -r ./config/shoryuken_boot.rb -C config/shoryuken.yml
+      "
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/mailer_db
+    volumes:
+      - ./backend/mailer-service:/app
+
+  notification-worker:
+    <<: *service_defaults
+    image: scolaris-notification-service:dev
+    container_name: scolaris-notification-worker
+    command: >
+      sh -c "
+        echo '⏳ Attente de LocalStack...'
+        sleep 5
+        echo '🚀 Lancement de Shoryuken (Notification)...'
+        bundle exec shoryuken -r ./config/shoryuken_boot.rb -C config/shoryuken.yml
+      "
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/notification_db
+    volumes:
+      - ./backend/notification-service:/app
+
+  core-events-worker:
+    <<: *service_defaults
+    image: scolaris-core-service:dev
+    container_name: scolaris-core-events-worker
+    command: >
+      sh -c "
+        echo '⏳ Attente de LocalStack...'
+        sleep 5
+        echo '🚀 Lancement de Shoryuken (Core)...'
+        bundle exec shoryuken -r ./config/shoryuken_boot.rb -C config/shoryuken.yml
+      "
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/core_db
+    volumes:
+      - ./backend/core-service:/app
+      - uploads_data:/app/tmp/uploads
+
+  event-worker:
+    <<: *service_defaults
+    image: scolaris-event-service:dev
+    container_name: scolaris-event-worker
+    command: >
+      sh -c "
+        echo '⏳ Attente de LocalStack...'
+        sleep 5
+        echo '🚀 Lancement de Shoryuken (Event)...'
+        bundle exec shoryuken -r ./config/shoryuken_boot.rb -C config/shoryuken.yml
+      "
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/event_db
+
+  file-worker:
+    <<: *service_defaults
+    image: scolaris-file-service:dev
+    container_name: scolaris-file-worker
+    command: >
+      sh -c "
+        echo '⏳ Attente de LocalStack...'
+        sleep 5
+        echo '🚀 Lancement de Shoryuken (File)...'
+        bundle exec shoryuken -r ./config/shoryuken_boot.rb -C config/shoryuken.yml
+      "
+    environment:
+      <<: *rails_env
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/file_db
+    volumes:
+      - uploads_data:/app/tmp/uploads
+
+  # --- FRONTEND & GATEWAY ---
+
+  mailcatcher:
+    image: sj26/mailcatcher:latest
+    container_name: scolaris-mailcatcher
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:1080 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    image: scolaris-frontend:dev
+    container_name: scolaris-frontend
+    environment:
+      - VITE_API_GATEWAY_URL=${VITE_API_GATEWAY_URL:-http://localhost:8080/api}
+      - CLEAN_VITE_CACHE=true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5173 || exit 1"]
+      interval: 10s
+      start_period: 60s
+    networks:
+      - default
+
+  gateway:
+    image: nginx:alpine
+    container_name: scolaris-gateway
+    ports: ["${GATEWAY_PORT:-8080}:80"]
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      auth-service: { condition: service_healthy }
+      core-service: { condition: service_healthy }
+      file-service: { condition: service_healthy }
+      event-service: { condition: service_healthy }
+      mailer-service: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+    networks:
+      - default
+
+networks:
+  default:
+    name: scolaris-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  localstack_data:
+  uploads_data:

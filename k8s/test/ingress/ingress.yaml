@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: scolaris-ingress
+  namespace: scolaris-test
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    # Plus tard, ajouter le certificat ACM pour le HTTPS :
+    # alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-west-3:xxxx:certificate/xxxx
+spec:
+  rules:
+  - host: test.scolaris.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: gateway
+            port:
+              number: 80

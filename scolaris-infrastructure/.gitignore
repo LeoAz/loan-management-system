@@ -1,0 +1,24 @@
+# --- Fichiers temporaires Terraform ---
+.terraform/
+.terraform.lock.hcl
+.terraform.tfstate.lock.info
+
+# --- Fichiers d'état (Contiennent tes secrets en clair !) ---
+*.tfstate
+*.tfstate.backup
+*.tfstate.lock.info
+
+# --- Fichiers de variables (Secrets) ---
+*.tfvars
+*.tfvars.json
+
+# --- Variables d'environnement locales ---
+.env
+.envrc
+
+# --- Fichiers système et IDE ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.bak

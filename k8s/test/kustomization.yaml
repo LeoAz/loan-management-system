@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - common/base-config.yaml
+  - gateway/gateway.yaml
+  - backend/auth-service.yaml
+  - backend/core-service.yaml
+  - backend/event-service.yaml
+  - backend/file-service.yaml
+  - backend/mailer-service.yaml
+  - backend/notification-service.yaml
+  - frontend/frontend.yaml
+  - ingress/ingress.yaml

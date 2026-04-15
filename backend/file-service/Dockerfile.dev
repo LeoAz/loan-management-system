@@ -1,0 +1,51 @@
+FROM ruby:3.4-slim-bookworm
+
+# 1. Installation des dépendances système
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    curl \
+    git \
+    libyaml-dev \
+    postgresql-client \
+    libreoffice \
+    ghostscript \
+    shared-mime-info \
+    python3 \
+    zip \
+    unzip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Définition du dossier de travail
+WORKDIR /app
+
+# 3. Installation de Bundler
+RUN gem install bundler:2.5.6
+
+# 4. Gestion des dossiers temporaires et permissions
+# Important pour le volume 'uploads_temp' défini dans ton docker-compose.
+# On crée les dossiers à l'avance et on s'assure qu'ils sont scriptables.
+RUN mkdir -p tmp/pids tmp/cache tmp/sockets tmp/uploads
+
+# 5. Copie des fichiers de dépendances
+COPY Gemfile Gemfile.lock ./
+
+# 6. Installation des gemmes
+RUN bundle config set --global jobs $(nproc) && \
+    bundle install
+
+# 7. Copie du reste de l'application
+COPY . .
+
+# 8. Script d'entrée
+COPY entrypoint.sh /usr/bin/
+RUN chmod +x /usr/bin/entrypoint.sh
+ENTRYPOINT ["entrypoint.sh"]
+
+# 9. Sécurité des dossiers (pour éviter le "Permission Denied" lors de la génération PDF)
+RUN chmod -R 777 /app/tmp
+
+EXPOSE 3000
+
+CMD ["rails", "server", "-b", "0.0.0.0"]

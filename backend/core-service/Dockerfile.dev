@@ -1,0 +1,28 @@
+# Utilisation de la version stable actuelle (Janvier 2026)
+FROM ruby:3.4-slim-bookworm
+
+# Installation des dépendances système
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+    build-essential \
+    curl \
+    libpq-dev \
+    libyaml-dev \
+    postgresql-client \
+    git && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Création du répertoire de travail
+WORKDIR /app
+
+# Installation des gems (en séparant le COPY pour optimiser le cache Docker)
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+# Copie du reste de l'application
+COPY . .
+
+# Exposition du port (à ajuster selon le service : auth, event, etc.)
+EXPOSE 3000
+
+CMD ["rails", "server", "-b", "0.0.0.0"]

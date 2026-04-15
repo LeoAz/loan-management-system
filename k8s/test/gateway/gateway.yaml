@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: scolaris-test
+data:
+  nginx.conf: |
+    server {
+        listen 80;
+        server_name _;
+
+        client_max_body_size 50M;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # API ROUTES
+        location /api/auth {
+            proxy_pass http://auth-service:3000;
+        }
+        location /api/admin {
+            proxy_pass http://auth-service:3000;
+        }
+        location /api/loans {
+            proxy_pass http://core-service:3000;
+        }
+        location /api/core {
+            proxy_pass http://core-service:3000;
+        }
+        location /api/files {
+            proxy_pass http://file-service:3000;
+        }
+        location /api/documents {
+            proxy_pass http://file-service:3000;
+        }
+        location /api/events {
+            proxy_pass http://event-service:3000;
+        }
+        location /api/mailer {
+            proxy_pass http://mailer-service:3000;
+        }
+        location /api/notifications {
+            proxy_pass http://notification-service:3000;
+        }
+
+        # FRONTEND
+        location / {
+            proxy_pass http://frontend:80;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: scolaris-test
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+      - name: nginx
+        image: 123456789012.dkr.ecr.eu-west-3.amazonaws.com/scolaris-gateway:latest
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: nginx.conf
+      volumes:
+      - name: config
+        configMap:
+          name: gateway-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: scolaris-test
+spec:
+  selector:
+    app: gateway
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP

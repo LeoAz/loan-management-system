@@ -1,0 +1,4 @@
+concurrency: 5
+delay: 2
+queues:
+  - ["http://localstack:4566/000000000000/scolaris-events-queue", 1]

@@ -1,0 +1,15 @@
+#!/bin/bash
+set -e
+
+# 1. Supprimer le fichier PID qui empêche parfois Rails de redémarrer après un crash
+rm -f /app/tmp/pids/server.pid
+
+# 2. Si on lance le serveur, on s'assure que la DB est prête
+if [ "$1" = "./bin/rails" ] && [ "$2" = "server" ]; then
+  echo "Vérification de la base de données..."
+  # Tente de préparer la DB (create + migrate)
+  # Si elle n'est pas encore accessible, le script attendra ou échouera proprement
+  ./bin/rails db:prepare
+fi
+
+exec "$@"

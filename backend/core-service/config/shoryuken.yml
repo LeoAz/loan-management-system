@@ -1,0 +1,8 @@
+require: ./config/environment.rb
+concurrency: 5
+# [FIX SQS CONFLIT]
+# Le Core-Service ne doit PAS écouter scolaris-events-queue car l'Event-Service (central)
+# s'occupe déjà de router ces messages vers les bons services (Mailer, File, etc.).
+# Écouter la même queue ici provoquerait une perte de messages pour l'Event-Service (conso concurrente).
+queues:
+  - ["scolaris-core-internal-events", 1]

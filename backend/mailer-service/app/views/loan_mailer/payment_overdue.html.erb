@@ -1,0 +1,66 @@
+<style>
+  .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; background: #fff5f5; color: #e53e3e; margin-bottom: 20px; }
+  .email-title { font-size: 24px; font-weight: 600; color: #24292e; margin-bottom: 16px; line-height: 1.3; }
+  .email-text { font-size: 15px; color: #586069; margin-bottom: 32px; }
+  .alert-box { background: #fff5f5; border: 1px solid #feb2b2; border-radius: 6px; padding: 32px; margin: 32px 0; text-align: center; }
+  .alert-icon { font-size: 48px; margin-bottom: 16px; }
+  .amount-label { font-size: 12px; color: #c53030; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .amount-value { font-size: 32px; font-weight: 700; color: #c53030; }
+  .info-section { background: #f6f8fa; border-radius: 6px; padding: 24px; margin: 24px 0; }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eaecef; }
+  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .info-row:first-child { padding-top: 0; }
+  .info-label { font-size: 13px; color: #586069; font-weight: 500; }
+  .info-value { font-size: 14px; color: #24292e; font-weight: 600; text-align: right; }
+  .warning-note { background: #fffaf0; border-radius: 6px; padding: 24px; margin: 24px 0; border-left: 3px solid #ed8936; }
+  .warning-title { font-size: 13px; font-weight: 600; color: #24292e; margin-bottom: 12px; }
+  .warning-text { font-size: 14px; color: #586069; margin: 0; }
+  .divider { width: 32px; height: 2px; background: #e53e3e; margin: 24px auto; border-radius: 1px; }
+</style>
+
+<div style="text-align: center;">
+  <span class="status-badge">⚠️ Retard de paiement</span>
+  <h1 class="email-title">Rappel d'échéance impayée</h1>
+  <div class="divider"></div>
+</div>
+
+<p class="email-text">
+  Bonjour,<br/><br/>
+  Sauf erreur de notre part, nous n'avons pas encore reçu le règlement de votre échéance de prêt qui était due le <strong><%= @payload[:variables][:due_date] %></strong>.
+</p>
+
+<div class="alert-box">
+  <div class="alert-icon">⏰</div>
+  <p class="amount-label">Montant à régler</p>
+  <p class="amount-value"><%= @payload[:variables][:amount_due] %> <%= @payload[:variables][:currency] || 'XOF' %></p>
+</div>
+
+<div class="info-section">
+  <div class="info-row">
+    <span class="info-label">Référence dossier</span>
+    <span class="info-value"><%= @payload[:variables][:folder_number] %></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Échéance n°</span>
+    <span class="info-value"><%= @payload[:variables][:installment_number] %></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Date d'échéance</span>
+    <span class="info-value"><%= @payload[:variables][:due_date] %></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Bénéficiaire</span>
+    <span class="info-value"><%= @payload[:variables][:applicant_name] %></span>
+  </div>
+</div>
+
+<div class="warning-note">
+  <p class="warning-title">ℹ️ Action requise</p>
+  <p class="warning-text">
+    Nous vous prions de régulariser cette situation dans les plus brefs délais afin d'éviter des frais de retard supplémentaires. Si vous avez déjà effectué le paiement, merci de ne pas tenir compte de ce message.
+  </p>
+</div>
+
+<p style="font-size: 13px; color: #959da5; text-align: center; margin-top: 32px;">
+  Pour toute question, contactez votre conseiller Scolaris.
+</p>

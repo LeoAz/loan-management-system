@@ -1,0 +1,39 @@
+<style>
+  .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; background: #fffbeb; color: #d97706; margin-bottom: 20px; }
+  .email-title { font-size: 24px; font-weight: 600; color: #24292e; margin-bottom: 16px; }
+  .info-section { background: #f6f8fa; border-radius: 6px; padding: 24px; margin: 24px 0; }
+  .info-row { display: flex; justify-content: space-between; padding: 8px 0; }
+  .info-label { font-size: 13px; color: #586069; }
+  .info-value { font-size: 14px; color: #24292e; font-weight: 600; }
+  .action-box { background: #fff7ed; border-left: 4px solid #f59e0b; padding: 16px; margin: 24px 0; }
+</style>
+
+<div style="text-align: center;">
+  <span class="status-badge">⚠️ Action Requise</span>
+  <h1 class="email-title">Dossier Incomplet</h1>
+</div>
+
+<p>
+  Bonjour <%= @variables[:applicant_name] || "Client" %>,<br/><br/>
+  Après examen de votre dossier de prêt <strong><%= @variables[:folder_number] %></strong>, il apparaît que certains éléments sont manquants ou nécessitent une correction.
+</p>
+
+<div class="action-box">
+  <strong>Motif / Commentaire :</strong><br/>
+  <%= @variables[:rejection_reason] || @variables[:comment] || "Veuillez vous connecter pour voir les détails." %>
+</div>
+
+<div class="info-section">
+  <div class="info-row">
+    <span class="info-label">Référence</span>
+    <span class="info-value"><%= @variables[:folder_number] %></span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">Montant</span>
+    <span class="info-value"><%= @variables[:amount_requested] %> <%= @variables[:currency] || 'XOF' %></span>
+  </div>
+</div>
+
+<p style="text-align: center; margin-top: 32px;">
+  Veuillez compléter votre dossier dès que possible pour que nous puissions poursuivre son traitement.
+</p>
