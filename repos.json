@@ -1,0 +1,116 @@
+{
+    "repositories": [
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-core-service",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-core-service",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-core-service",
+            "createdAt": "2026-04-15T23:29:22.142000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-frontend",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-frontend",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-frontend",
+            "createdAt": "2026-04-15T23:29:22.145000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-auth-service",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-auth-service",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-auth-service",
+            "createdAt": "2026-04-15T23:29:22.124000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-event-service",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-event-service",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-event-service",
+            "createdAt": "2026-04-15T23:29:22.133000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-mailer-service",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-mailer-service",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-mailer-service",
+            "createdAt": "2026-04-15T23:29:22.140000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-file-service",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-file-service",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-file-service",
+            "createdAt": "2026-04-15T23:29:22.156000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-notification-service",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-notification-service",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-notification-service",
+            "createdAt": "2026-04-15T23:29:22.141000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:eu-west-3:872515288869:repository/scolaris-gateway",
+            "registryId": "872515288869",
+            "repositoryName": "scolaris-gateway",
+            "repositoryUri": "872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-gateway",
+            "createdAt": "2026-04-15T23:29:22.151000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        }
+    ]
+}

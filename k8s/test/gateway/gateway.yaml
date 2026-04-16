@@ -68,7 +68,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: 123456789012.dkr.ecr.eu-west-3.amazonaws.com/scolaris-gateway:latest
+        image: 872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-gateway:latest
         ports:
         - containerPort: 80
         volumeMounts:

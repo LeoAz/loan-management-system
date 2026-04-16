@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: 123456789012.dkr.ecr.eu-west-3.amazonaws.com/scolaris-frontend:latest
+        image: 872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-frontend:latest
         ports:
         - containerPort: 80
         resources:

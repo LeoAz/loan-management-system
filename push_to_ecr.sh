@@ -49,7 +49,7 @@ do
   fi
 
   echo "🔨 Building image..."
-  docker build -t $REPO_NAME -f $DOCKERFILE $CONTEXT
+  docker build --platform linux/amd64 -t $REPO_NAME -f $DOCKERFILE $CONTEXT
 
   echo "🏷️  Tagging image..."
   docker tag ${REPO_NAME}:latest ${FULL_REPO_URL}:latest

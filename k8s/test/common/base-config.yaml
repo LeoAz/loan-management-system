@@ -10,11 +10,11 @@ metadata:
   namespace: scolaris-test
 data:
   RAILS_ENV: "production"
-  DATABASE_URL: "postgresql://postgres:ScolarisTest2026_Secure@scolaris-loan-app-db.cluster-xxxx.eu-west-3.rds.amazonaws.com:5432/scolaris"
-  REDIS_URL: "redis://scolaris-loan-app-redis.xxxx.euw3.cache.amazonaws.com:6379/0"
+  DATABASE_URL: "postgresql://postgres:ScolarisTest2026_Secure@scolaris-loan-app-test-db.cva6q6m2swk6.eu-west-3.rds.amazonaws.com:5432/scolaris"
+  REDIS_URL: "redis://scolaris-loan-app-test-redis.cxo4wc.0001.euw3.cache.amazonaws.com:6379/0"
   AWS_REGION: "eu-west-3"
-  S3_BUCKET_NAME: "scolaris-loan-app-scolaris-documents"
-  SQS_MAILER_URL: "https://sqs.eu-west-3.amazonaws.com/xxxx/scolaris-loan-app-mailer-queue"
-  SQS_NOTIFICATION_URL: "https://sqs.eu-west-3.amazonaws.com/xxxx/scolaris-loan-app-notifications-queue"
-  SQS_EVENT_URL: "https://sqs.eu-west-3.amazonaws.com/xxxx/scolaris-loan-app-loan-events-queue"
+  S3_BUCKET_NAME: "scolaris-loan-app-test-scolaris-documents"
+  SQS_MAILER_URL: "https://sqs.eu-west-3.amazonaws.com/872515288869/scolaris-loan-app-test-mailer-queue"
+  SQS_NOTIFICATION_URL: "https://sqs.eu-west-3.amazonaws.com/872515288869/scolaris-loan-app-test-notifications-queue"
+  SQS_EVENT_URL: "https://sqs.eu-west-3.amazonaws.com/872515288869/scolaris-loan-app-test-loan-events-queue"
   DOMAIN_NAME: "test.scolaris.com"

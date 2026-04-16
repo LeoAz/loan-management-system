@@ -73,6 +73,6 @@ Les manifestes pointent par défaut vers un registre ECR fictif. Vous devrez met
 Exemple pour changer l'ID du compte globalement :
 ```yaml
 images:
-  - name: 123456789012.dkr.ecr.eu-west-3.amazonaws.com/scolaris-auth-service
+  - name: 872515288869.dkr.ecr.eu-west-3.amazonaws.com/scolaris-auth-service
     newName: <YOUR_ACCOUNT_ID>.dkr.ecr.eu-west-3.amazonaws.com/scolaris-auth-service
 ```
